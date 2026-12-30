@@ -298,7 +298,7 @@ const Q_COLS=[{key:"회기",label:"회기"},{key:"일자",label:"일자",type:"d
 const MEETING_COLS=[{key:"회기",label:"회기",w:66},{key:"차수",label:"차수",w:52},{key:"일자",label:"일자",type:"date",w:104},{key:"회의",label:"회의 / 안건",w:150},{key:"주제",label:"발언 주제",type:"ta"},{key:"요지",label:"발언 요지",type:"ta"},{key:"전자",label:"전자회의록",type:"link",linkText:"📄 전자",w:78},{key:"링크",label:"영상회의록",type:"link",linkText:"🎬 영상",w:78},{key:"보도자료",label:"보도자료",type:"links",w:88}];
 const MEETING_TPL={"회기":"","차수":"","일자":"","회의":"","주제":"","요지":"","전자":"https://kms.ggc.go.kr/svc/cms/mnts/MntsMbr.do","링크":"","보도자료":[],"구분":"도의원(제12대)"};
 const Q_TPL={"회기":"","일자":"","제목":"","답변조치":"","링크":""};
-const PRESS_COLS=[{key:"일자",label:"일자",type:"date",w:96},{key:"구분",label:"구분",type:"status",opts:["정담회","간담회","현장점검","토론회","수상","의정활동","기타"],w:72},{key:"시기",label:"시기",type:"status",opts:["경기도의원(제12대)","오산시의원(제9대)"],w:92},{key:"제목",label:"제목",type:"ta"},{key:"내용",label:"주요 내용",type:"ta"},{key:"장소",label:"장소·대상",w:110},{key:"보도자료",label:"보도자료·기사",type:"links",w:96},{key:"메모",label:"메모",type:"ta",w:110}];
+const PRESS_COLS=[{key:"일자",label:"일자",type:"date",w:96},{key:"구분",label:"구분",type:"status",opts:["행정사무감사","예산심사","정담회","간담회","현장점검","토론회","수상","의정활동","기타"],w:92},{key:"시기",label:"시기",type:"status",opts:["경기도의원(제12대)","오산시의원(제9대)"],w:92},{key:"제목",label:"제목",type:"ta"},{key:"내용",label:"주요 내용",type:"ta"},{key:"장소",label:"장소·대상",w:110},{key:"보도자료",label:"보도자료·기사",type:"links",w:96},{key:"메모",label:"메모",type:"ta",w:110}];
 const PRESS_TPL={"일자":"","구분":"정담회","시기":"경기도의원(제12대)","제목":"","내용":"","장소":"","보도자료":[],"메모":""};
 var pressFilter="__all";
 const MEDIA_COLS=[{key:"일자",label:"일자",type:"date"},{key:"매체",label:"매체"},{key:"유형",label:"유형",type:"status",opts:["인터뷰","기고","보도","방송","기타"]},{key:"제목",label:"제목",type:"ta"},{key:"링크",label:"링크",type:"link",linkText:"🔗 링크"},{key:"메모",label:"메모",type:"ta"}];
@@ -620,7 +620,7 @@ function renderContent(){
   }
   if(tab==="do_meeting"){
     h+=`<div class="card"><h2 class="sec">🗣 회의 발언 <span class="muted">(상임위·본회의 발언·질의 · ${(state.do_meeting||[]).length}건)</span></h2>
-      <p class="muted">업무보고·안건심사 등 회의에서의 발언·질의를 기록합니다.</p>`+
+      <p class="muted">경기도의회 회의록을 기준으로 회의에서의 발언·질의를 기록합니다. 회의록이 아직 공개되지 않았거나 열리지 않은 회의는 보도자료 내용으로 적어 둡니다.</p>`+
       (mode==="edit"&&SYNC_ON?`<div style="margin-bottom:10px;padding:8px 10px;background:#f3f0fb;border:1px solid #d9cff0;border-radius:8px"><button class="btn" style="background:#6b4fc4;color:#fff" onclick="meetingAutoFill()">🤖 회의록으로 자동 채우기</button> <span class="muted" style="font-size:12px">회의록 텍스트·PDF·<b>음성</b>을 넣으면 AI가 <b>이 의원 발언</b>만 뽑아 표에 추가합니다.</span></div>`:``)+
       tableSec("do_meeting",MEETING_COLS,MEETING_TPL)+`</div>`;
   }
@@ -1615,18 +1615,19 @@ async function cloudPull(force){if(!SYNC_ON||!syncPw)return false;syncStat("↓ 
     else{syncStat("클라우드 비어있음(저장 시 업로드)","");return false;}
   }catch(e){syncStat("⚠ 불러오기 실패(오프라인?)","err");return false;}}
 async function syncNow(){await cloudPull(true);await feedPull();}
-/* ===== 공개 자료 받기: data/jeonyeseul.json 에서 아직 없는 행만 더함. 직접 입력한 행은 바꾸지 않고, 지운 행은 다시 넣지 않음 ===== */
+/* ===== 공개 자료 받기: data/jeonyeseul.json 에서 아직 없는 행을 더하고, _was 와 값이 같은(손대지 않은) 행만 고침. 직접 입력한 행은 바꾸지 않고, 지운 행은 다시 넣지 않음 ===== */
 var FEED_URL="data/jeonyeseul.json", FEED_SECS=["do_meeting","do_speech5","do_questions","do_media","do_press"];
 function feedKeys(r){var u=[].concat(r.보도자료||[],r.링크||[]).filter(function(x){return /^https?:/.test(x);}).map(function(x){return x.replace(/^https?:\/\/(www\.|m\.)?/,"").replace(/\/$/,"");});
   var t=String(r.주제||r.제목||"").replace(/[^가-힣A-Za-z0-9]/g,"");if(t)u.push(String(r.일자||"")+"|"+t);return u;}
 function feedMerge(st,feed){var seen=(st._feed&&Array.isArray(st._feed.seen))?st._feed.seen.slice():[],n=0;
   FEED_SECS.forEach(function(k){var rows=feed&&feed.rows&&feed.rows[k];if(!Array.isArray(st[k]))st[k]=[];if(!Array.isArray(rows))return;
     var have={},add=0;st[k].forEach(function(r){if(r)feedKeys(r).forEach(function(x){have[x]=1;});});
-    rows.forEach(function(r){if(!r||!r._id||seen.indexOf(r._id)>=0)return;seen.push(r._id);if(feedKeys(r).some(function(x){return have[x];}))return;st[k].push(JSON.parse(JSON.stringify(r)));add++;});
+    rows.forEach(function(r){if(!r||!r._id||seen.indexOf(r._id)>=0)return;seen.push(r._id);if(feedKeys(r).some(function(x){return have[x];}))return;var c=JSON.parse(JSON.stringify(r));delete c._was;st[k].push(c);add++;});
+    rows.forEach(function(r){if(!r||!r._was)return;var x=st[k].filter(function(y){return y&&y._id===r._id;})[0];if(!x)return;var ks=Object.keys(r._was);if(ks.some(function(f){return String(x[f]||"")!==String(r._was[f]||"");}))return;ks.forEach(function(f){x[f]=r[f];});add++;});
     if(add){var g=k==="do_press"?-1:1;st[k].sort(function(a,b){return g*String((a&&a.일자)||"").localeCompare(String((b&&b.일자)||""));});n+=add;}});
   st._feed={seen:seen,at:(feed&&feed.updated)||""};return n;}
 async function feedPull(){try{var res=await fetch(FEED_URL+"?t="+Date.now(),{cache:"no-store"});if(!res.ok)return -1;var feed=await res.json();
-    var n=feedMerge(state,feed);if(n){localStorage.setItem(KEY,JSON.stringify(state));render();toast("새 자료 "+n+"건을 더했습니다 ✓");}return n;
+    var n=feedMerge(state,feed);if(n){localStorage.setItem(KEY,JSON.stringify(state));render();toast("새 자료 "+n+"건을 반영했습니다 ✓");}return n;
   }catch(e){return -1;}}
 async function feedNow(){var n=await feedPull();if(n<0)toast("새 자료를 받지 못했습니다. 잠시 뒤 다시 해 주세요");else if(!n)toast("새로 더할 자료가 없습니다 (자료 날짜 "+((state._feed&&state._feed.at)||"-")+")");else cloudPushSoon();}
 function startApp(){state=load();render();if(ENCED){var lb=document.getElementById("lockBtn");if(lb)lb.style.display="";}if(SYNC_ON){var sb=document.getElementById("syncbox");if(sb)sb.style.display="inline-flex";syncStat("동기화 준비…");cloudPull().then(async function(pulled){var n=await feedPull();if(!pulled||n>0)cloudPush();});}else feedPull();}
