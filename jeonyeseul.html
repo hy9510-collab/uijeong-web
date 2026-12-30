@@ -620,7 +620,7 @@ function renderContent(){
   }
   if(tab==="do_meeting"){
     h+=`<div class="card"><h2 class="sec">🗣 회의 발언 <span class="muted">(상임위·본회의 발언·질의 · ${(state.do_meeting||[]).length}건)</span></h2>
-      <p class="muted">경기도의회 회의록을 기준으로 회의에서의 발언·질의를 기록합니다. 회의록이 아직 공개되지 않았거나 열리지 않은 회의는 보도자료 내용으로 적어 둡니다.</p>`+
+      <p class="muted">경기도의회 회의록에서 확인한 발언·질의만 기록합니다. 회의 관련 보도자료는 📢 보도자료 탭에 있습니다.</p>`+
       (mode==="edit"&&SYNC_ON?`<div style="margin-bottom:10px;padding:8px 10px;background:#f3f0fb;border:1px solid #d9cff0;border-radius:8px"><button class="btn" style="background:#6b4fc4;color:#fff" onclick="meetingAutoFill()">🤖 회의록으로 자동 채우기</button> <span class="muted" style="font-size:12px">회의록 텍스트·PDF·<b>음성</b>을 넣으면 AI가 <b>이 의원 발언</b>만 뽑아 표에 추가합니다.</span></div>`:``)+
       tableSec("do_meeting",MEETING_COLS,MEETING_TPL)+`</div>`;
   }
@@ -1615,7 +1615,7 @@ async function cloudPull(force){if(!SYNC_ON||!syncPw)return false;syncStat("↓ 
     else{syncStat("클라우드 비어있음(저장 시 업로드)","");return false;}
   }catch(e){syncStat("⚠ 불러오기 실패(오프라인?)","err");return false;}}
 async function syncNow(){await cloudPull(true);await feedPull();}
-/* ===== 공개 자료 받기: data/jeonyeseul.json 에서 아직 없는 행을 더하고, _was 와 값이 같은(손대지 않은) 행만 고침. 직접 입력한 행은 바꾸지 않고, 지운 행은 다시 넣지 않음 ===== */
+/* ===== 공개 자료 받기: data/jeonyeseul.json 에서 아직 없는 행을 더하고, _was 와 값이 같은(손대지 않은) 행만 고치며, drop 에 적힌 행은 손대지 않은 것만 뺌. 직접 입력한 행은 바꾸지 않고, 지운 행은 다시 넣지 않음 ===== */
 var FEED_URL="data/jeonyeseul.json", FEED_SECS=["do_meeting","do_speech5","do_questions","do_media","do_press"];
 function feedKeys(r){var u=[].concat(r.보도자료||[],r.링크||[]).filter(function(x){return /^https?:/.test(x);}).map(function(x){return x.replace(/^https?:\/\/(www\.|m\.)?/,"").replace(/\/$/,"");});
   var t=String(r.주제||r.제목||"").replace(/[^가-힣A-Za-z0-9]/g,"");if(t)u.push(String(r.일자||"")+"|"+t);return u;}
@@ -1625,6 +1625,8 @@ function feedMerge(st,feed){var seen=(st._feed&&Array.isArray(st._feed.seen))?st
     rows.forEach(function(r){if(!r||!r._id||seen.indexOf(r._id)>=0)return;seen.push(r._id);if(feedKeys(r).some(function(x){return have[x];}))return;var c=JSON.parse(JSON.stringify(r));delete c._was;st[k].push(c);add++;});
     rows.forEach(function(r){if(!r||!r._was)return;var x=st[k].filter(function(y){return y&&y._id===r._id;})[0];if(!x)return;var ks=Object.keys(r._was);var q=function(v){return String(v||"");};if(ks.some(function(f){return q(x[f])!==q(r._was[f])&&q(x[f])!==q(r[f]);})||ks.every(function(f){return q(x[f])===q(r[f]);}))return;ks.forEach(function(f){x[f]=r[f];});add++;});
     if(add){var g=k==="do_press"?-1:1;st[k].sort(function(a,b){return g*String((a&&a.일자)||"").localeCompare(String((b&&b.일자)||""));});n+=add;}});
+  var S=function(v){return String(v||"");},dr=(feed&&feed.drop)||{};FEED_SECS.forEach(function(k){(dr[k]||[]).forEach(function(d){var i=st[k].findIndex(function(y){return y&&y._id===d._id;});if(i<0)return;var x=st[k][i];
+    if(x._d||x._card||!d.is.some(function(o){return Object.keys(o).every(function(f){return S(x[f])===S(o[f]);});}))return;st[k].splice(i,1);n++;});});
   st._feed={seen:seen,at:(feed&&feed.updated)||""};return n;}
 async function feedPull(){try{var res=await fetch(FEED_URL+"?t="+Date.now(),{cache:"no-store"});if(!res.ok)return -1;var feed=await res.json();
     var n=feedMerge(state,feed);if(n){localStorage.setItem(KEY,JSON.stringify(state));render();toast("새 자료 "+n+"건을 반영했습니다 ✓");}return n;
