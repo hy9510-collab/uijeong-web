@@ -159,6 +159,7 @@ a.link{color:var(--accent);font-weight:700;text-decoration:none}a.link:hover{tex
     <button class="btn" onclick="downloadTab()">⬇ 이 탭 저장</button>
     <button class="btn" onclick="downloadAll()" title="모든 탭(프로필·공약·조례·발언·일정 등)을 한 파일로 저장">📚 전체 저장</button>
   </span>
+  <button class="btn gh" onclick="feedNow()" title="매주 모은 회의 발언·보도자료 중 이 화면에 없는 것을 더합니다. 직접 입력한 기록은 바꾸지 않습니다">🔄 새 자료 받기</button>
   <button class="btn gh" onclick="exportJSON()">🗄 전체백업(JSON)</button>
   <button class="btn gh editonly" onclick="document.getElementById('imp').click()">⬆ 가져오기</button>
   <button class="btn gh" onclick="window.print()">🖨 인쇄</button>
@@ -284,7 +285,7 @@ function addAtt(sec,i){var r=state[sec][i];if(!Array.isArray(r.참석))r.참석=
 function delAtt(sec,i,ai){state[sec][i].참석.splice(ai,1);render();}
 function updAtt(sec,i,ai,k,val){state[sec][i].참석[ai][k]=val;}
 
-const TABS=[["profile", "🏠 프로필·개요"], ["topic", "🔎 주제 모아보기"], ["pledges", "📌 공약관리"], ["do_ord", "📜 조례"], ["do_sp", "🎤 5분발언"], ["do_meeting", "🗣 회의 발언"], ["do_q", "❓ 도정질문"], ["do_media", "📰 기고·인터뷰"], ["minwon", "📋 활동 관리"]];
+const TABS=[["profile", "🏠 프로필·개요"], ["topic", "🔎 주제 모아보기"], ["pledges", "📌 공약관리"], ["do_ord", "📜 조례"], ["do_sp", "🎤 5분발언"], ["do_meeting", "🗣 회의 발언"], ["do_q", "❓ 도정질문"], ["do_media", "📰 기고·인터뷰"], ["do_press", "📢 보도자료"], ["minwon", "📋 활동 관리"]];
 const PRI_COLS=[{key:"순위",label:"순위",w:44},{key:"소관",label:"소관",type:"status",opts:["문체위","타상임위"],w:74},{key:"분야",label:"분야",w:96},{key:"핵심과제",label:"핵심 과제",type:"ta"},{key:"필요활동",label:"필요 활동 (조례·발언·토론회·예산 등)",type:"ta"},{key:"상태",label:"상태",type:"status",opts:["구상","준비","추진중","완료","보류"],w:64},{key:"메모",label:"메모",type:"ta",w:90}];
 const PRI_TPL={"순위":"","소관":"문체위","분야":"","핵심과제":"","필요활동":"","상태":"구상","메모":""};
 const PLEDGE_COLS=[{key:"공약",label:"공약"},{key:"시장",label:"시장",type:"badge"},{key:"국회",label:"국회",type:"badge"},{key:"유형",label:"겹침유형",type:"tp"},{key:"상태",label:"추진상태",type:"status",opts:["미착수","자료수집","추진중","완료","보류"]},{key:"관련조례",label:"관련 경기도 조례"},{key:"소관",label:"소관 상임위"},{key:"메모",label:"메모"}];
@@ -297,6 +298,9 @@ const Q_COLS=[{key:"회기",label:"회기"},{key:"일자",label:"일자",type:"d
 const MEETING_COLS=[{key:"회기",label:"회기",w:66},{key:"차수",label:"차수",w:52},{key:"일자",label:"일자",type:"date",w:104},{key:"회의",label:"회의 / 안건",w:150},{key:"주제",label:"발언 주제",type:"ta"},{key:"요지",label:"발언 요지",type:"ta"},{key:"전자",label:"전자회의록",type:"link",linkText:"📄 전자",w:78},{key:"링크",label:"영상회의록",type:"link",linkText:"🎬 영상",w:78},{key:"보도자료",label:"보도자료",type:"links",w:88}];
 const MEETING_TPL={"회기":"","차수":"","일자":"","회의":"","주제":"","요지":"","전자":"https://kms.ggc.go.kr/svc/cms/mnts/MntsMbr.do","링크":"","보도자료":[],"구분":"도의원(제12대)"};
 const Q_TPL={"회기":"","일자":"","제목":"","답변조치":"","링크":""};
+const PRESS_COLS=[{key:"일자",label:"일자",type:"date",w:96},{key:"구분",label:"구분",type:"status",opts:["정담회","간담회","현장점검","토론회","수상","의정활동","기타"],w:72},{key:"시기",label:"시기",type:"status",opts:["경기도의원(제12대)"],w:92},{key:"제목",label:"제목",type:"ta"},{key:"내용",label:"주요 내용",type:"ta"},{key:"장소",label:"장소·대상",w:110},{key:"보도자료",label:"보도자료·기사",type:"links",w:96},{key:"메모",label:"메모",type:"ta",w:110}];
+const PRESS_TPL={"일자":"","구분":"정담회","시기":"경기도의원(제12대)","제목":"","내용":"","장소":"","보도자료":[],"메모":""};
+var pressFilter="__all";
 const MEDIA_COLS=[{key:"일자",label:"일자",type:"date"},{key:"매체",label:"매체"},{key:"유형",label:"유형",type:"status",opts:["인터뷰","기고","보도","방송","기타"]},{key:"제목",label:"제목",type:"ta"},{key:"링크",label:"링크",type:"link",linkText:"🔗 링크"},{key:"메모",label:"메모",type:"ta"}];
 const MEDIA_TPL={"일자":"","매체":"","유형":"인터뷰","제목":"","링크":"","메모":""};
 const MINWON_COLS=[{key:"접수일",label:"일자",type:"date",w:86},{key:"시간",label:"시간",type:"time",w:46},{key:"구분",label:"구분",type:"status",opts:["민원","지역현안","관심","기타"],w:74},{key:"주제",label:"주제",type:"combo",listId:"mwTopics",w:102},{key:"민원인",label:"지역·대상",w:80},{key:"내용",label:"내용 (처리·진행)",type:"ta",w:166},{key:"참석",label:"소관 부서 / 담당자",type:"attendees",w:134},{key:"장소",label:"장소",w:74},{key:"상태",label:"처리상태",type:"status",opts:["접수","처리중","처리완료","보류"],w:66},{key:"보도자료",label:"보도자료",type:"links",w:82},{key:"메모",label:"메모",type:"ta",w:96}];
@@ -635,6 +639,15 @@ function renderContent(){
       tableSec("si_questions",Q_COLS,Q_TPL,{noDetail:true})+
       `<h3 class="sub">📰 기고·인터뷰 (${state.si_media.length}건)</h3>`+
       tableSec("si_media",MEDIA_COLS,MEDIA_TPL,{noDetail:true})+`</div>`;
+  }
+  if(tab==="do_press"){
+    if(!Array.isArray(state.do_press))state.do_press=[];
+    var ptypes=distinctVals("do_press","구분");if(pressFilter!=="__all"&&ptypes.indexOf(pressFilter)<0)pressFilter="__all";
+    var pf=pressFilter==="__all"?null:function(r){return String(r.구분||"").trim()===pressFilter;};
+    h+=`<div class="card"><h2 class="sec">📢 보도자료 <span class="muted">(${state.do_press.length}건)</span></h2>
+      <p class="muted" style="margin-top:0">정담회·현장점검·수상 등 보도된 활동입니다. 매주 월요일 새 자료가 더해지고, 직접 추가할 수도 있습니다.</p>`+
+      `<div style="margin-bottom:8px;font-size:13px">📂 구분별 보기: ${filterSelect("pressFilter",pressFilter,ptypes,"전체")}</div>`+
+      tableSec("do_press",PRESS_COLS,PRESS_TPL,{filter:pf})+`</div>`;
   }
   if(tab==="minwon"){
     if(mode==="edit"){
@@ -1069,6 +1082,7 @@ function blocksFor(t){
   else if(t==="do_meeting")B.push(secBlock("회의 발언 (경기도의회 제12대)","do_meeting",MEETING_COLS));
   else if(t==="do_q")B.push(secBlock("도정질문 (경기도의회 제12대)","do_questions",Q_COLS));
   else if(t==="do_media")B.push(secBlock("기고·인터뷰 (경기도의회 제12대)","do_media",MEDIA_COLS));
+  else if(t==="do_press"){if(!Array.isArray(state.do_press))state.do_press=[];B.push(secBlock("보도자료","do_press",PRESS_COLS));}
   else if(t==="minwon")B.push(secBlock("활동 관리 (민원·지역현안·관심·기타)","minwon",MINWON_COLS));
   else if(t==="si"){
     B.push(secBlock("대표발의 조례·규칙 (오산시의회 제9대)","si_ordinances",ORD_COLS));
@@ -1600,8 +1614,22 @@ async function cloudPull(force){if(!SYNC_ON||!syncPw)return false;syncStat("↓ 
       state=remote;try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}localStorage.setItem(KEY+"__at",cloudAt);render();syncStat("✓ 최신 자료 불러옴","ok");return true;}
     else{syncStat("클라우드 비어있음(저장 시 업로드)","");return false;}
   }catch(e){syncStat("⚠ 불러오기 실패(오프라인?)","err");return false;}}
-async function syncNow(){await cloudPull(true);}
-function startApp(){state=load();render();if(ENCED){var lb=document.getElementById("lockBtn");if(lb)lb.style.display="";}if(SYNC_ON){var sb=document.getElementById("syncbox");if(sb)sb.style.display="inline-flex";syncStat("동기화 준비…");cloudPull().then(function(pulled){if(!pulled)cloudPush();});}}
+async function syncNow(){await cloudPull(true);await feedPull();}
+/* ===== 공개 자료 받기: data/hangyuchan.json 에서 아직 없는 행만 더함. 직접 입력한 행은 바꾸지 않고, 지운 행은 다시 넣지 않음 ===== */
+var FEED_URL="data/hangyuchan.json", FEED_SECS=["do_meeting","do_speech5","do_questions","do_media","do_press"];
+function feedKeys(r){var u=[].concat(r.보도자료||[],r.링크||[]).filter(function(x){return /^https?:/.test(x);}).map(function(x){return x.replace(/^https?:\/\/(www\.|m\.)?/,"").replace(/\/$/,"");});
+  var t=String(r.주제||r.제목||"").replace(/[^가-힣A-Za-z0-9]/g,"");if(t)u.push(String(r.일자||"")+"|"+t);return u;}
+function feedMerge(st,feed){var seen=(st._feed&&Array.isArray(st._feed.seen))?st._feed.seen.slice():[],n=0;
+  FEED_SECS.forEach(function(k){var rows=feed&&feed.rows&&feed.rows[k];if(!Array.isArray(st[k]))st[k]=[];if(!Array.isArray(rows))return;
+    var have={},add=0;st[k].forEach(function(r){if(r)feedKeys(r).forEach(function(x){have[x]=1;});});
+    rows.forEach(function(r){if(!r||!r._id||seen.indexOf(r._id)>=0)return;seen.push(r._id);if(feedKeys(r).some(function(x){return have[x];}))return;st[k].push(JSON.parse(JSON.stringify(r)));add++;});
+    if(add){var g=k==="do_press"?-1:1;st[k].sort(function(a,b){return g*String((a&&a.일자)||"").localeCompare(String((b&&b.일자)||""));});n+=add;}});
+  st._feed={seen:seen,at:(feed&&feed.updated)||""};return n;}
+async function feedPull(){try{var res=await fetch(FEED_URL+"?t="+Date.now(),{cache:"no-store"});if(!res.ok)return -1;var feed=await res.json();
+    var n=feedMerge(state,feed);if(n){localStorage.setItem(KEY,JSON.stringify(state));render();toast("새 자료 "+n+"건을 더했습니다 ✓");}return n;
+  }catch(e){return -1;}}
+async function feedNow(){var n=await feedPull();if(n<0)toast("새 자료를 받지 못했습니다. 잠시 뒤 다시 해 주세요");else if(!n)toast("새로 더할 자료가 없습니다 (자료 날짜 "+((state._feed&&state._feed.at)||"-")+")");else cloudPushSoon();}
+function startApp(){state=load();render();if(ENCED){var lb=document.getElementById("lockBtn");if(lb)lb.style.display="";}if(SYNC_ON){var sb=document.getElementById("syncbox");if(sb)sb.style.display="inline-flex";syncStat("동기화 준비…");cloudPull().then(async function(pulled){var n=await feedPull();if(!pulled||n>0)cloudPush();});}else feedPull();}
 async function tryUnlock(pw){try{
   var enc=new TextEncoder();
   var km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
