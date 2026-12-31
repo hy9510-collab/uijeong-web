@@ -142,7 +142,89 @@ a.link{color:var(--accent);font-weight:700;text-decoration:none}a.link:hover{tex
   .mwthumbs img{width:120px;height:auto}
   a{color:#000;text-decoration:none}
 }
-</style></head>
+</style>
+<style id="mobileCss">
+#mMenu{display:none}
+@media screen and (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:16px}
+  header{position:static;padding:12px 14px;gap:10px}
+  header .ttl{font-size:18px}
+  header .sp{display:none}
+  header>div:first-child{order:-2;flex:1 1 0;min-width:calc(100% - 110px)}
+  header .btn{min-height:44px;padding:8px 12px;font-size:14px}
+  .tgl{height:32px;width:60px}.tgl .thumb{width:26px;height:26px}
+  .modetoggle .ml{font-size:14px}
+  #syncbox{max-width:100%}
+  #syncbox .btn{min-width:40px;min-height:36px}
+  #syncStat{overflow:hidden;text-overflow:ellipsis}
+  #mMenu{display:inline-flex;align-items:center;justify-content:center;order:-1;flex:0 0 auto;padding:8px 10px}
+  header>.dlbox,header>.btn.gh:not(#mMenu){display:none}
+  body.mopen header>.dlbox{display:flex;flex:1 1 100%;flex-wrap:wrap;gap:8px;padding:8px}
+  body.mopen header>.dlbox select{flex:1 1 100%;min-height:44px}
+  body.mopen header>.dlbox .btn{flex:1 1 40%}
+  body.mopen header>.btn.gh:not(#mMenu):not([style*="none"]):not(.editonly),body.mopen.edit header>.btn.gh.editonly{display:inline-flex;flex:1 1 calc(50% - 10px);align-items:center;justify-content:center}
+  nav{top:0;flex-wrap:nowrap;overflow-x:auto;padding:6px 8px;gap:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{white-space:nowrap;flex:0 0 auto;min-height:44px;padding:8px 13px;font-size:15px;border-radius:8px}
+  main{margin:10px auto;padding:0 10px calc(60px + env(safe-area-inset-bottom))}
+  .card{padding:16px 14px;margin-bottom:12px}
+  h2.sec{font-size:18px;line-height:1.45}
+  .muted{font-size:14px}
+  .stat{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat .b{padding:10px 4px}.stat .b .n{font-size:22px}.stat .b .l{font-size:13px}
+  .pi .k{font-size:13px}.pi .v{font-size:16px}
+  main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),main select,main textarea,.modalbox input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.modalbox select,.modalbox textarea,.finder select,#lockgate input{font-size:16px!important;min-height:44px;padding:8px 10px}
+  main textarea,.modalbox textarea{min-height:88px}
+  main button,.modalbox button{min-height:40px}
+  .btn,.addrow,.sortbtn,.detbtn,.today,.rowdel,.scroll td .detbtn,.addrow.sm{font-size:14px;padding:8px 12px}
+  .addrow{width:100%;min-height:46px}.addrow.sm{width:auto}
+  .scroll td .rowdel{padding:8px 12px}
+  .mwtitle{font-size:17px}.mwmeta,.mwsub,.mwdept{font-size:14px}.mwc{font-size:15px}
+  .mwstep{flex-wrap:wrap}.mwstep .mwbody{flex:1 1 100%;order:2}.mwstep>.ld{font-size:13px}
+  .tp,.st,.scroll td .tp,.scroll td .st{font-size:13px;padding:3px 9px}
+  .modal{padding:0}
+  .modalbox{width:100%!important;max-width:100%!important;min-height:100%;border-radius:0!important;padding:0 14px 40px}
+  .mh{position:sticky;top:0;background:#fff;z-index:3;padding:10px 0;gap:10px}
+  .mh h3{font-size:17px;min-width:0}.mclose{flex:none;min-height:44px}
+  .logitem{flex-wrap:wrap}.logitem .ld{font-size:14px}
+  /* 표: 한 줄이 카드 한 장 */
+  .scroll{overflow-x:visible}
+  .scroll>table{font-size:15px}
+  .scroll>table:not(.mcard){table-layout:auto}
+  .scroll>table:not(.mcard) th,.scroll>table:not(.mcard) td{font-size:14.5px;padding:8px 7px;overflow-wrap:anywhere}
+  table.mcard,table.mcard>tbody{display:block;width:100%}
+  table.mcard>colgroup,table.mcard>thead{display:none}
+  table.mcard>tbody>tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}
+  table.mcard>tbody>tr>td{display:block;flex:1 1 100%;min-width:0;border:0;padding:0;background:none!important;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+  table.mcard td.m-e{display:none}
+  table.mcard td.m-m{flex:0 1 auto;order:-2;font-size:14px;color:#556}
+  table.mcard td.m-t{order:-1;font-size:17px;font-weight:700;line-height:1.45;color:var(--main)}
+  table.mcard td.m-l,table.mcard td.m-c{flex:0 1 auto}
+  table.mcard td.m-l>div,table.mcard td.m-l>span{display:inline-block}
+  table.mcard td.m-l a.link{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;margin:2px 6px 2px 0;border:1px solid var(--line);border-radius:9px;background:#f4f7fc;text-decoration:none}
+  table.mcard td.m-l br{display:none}
+  table.mcard td.m-b[data-l]::before,table.mcard td.m-c[data-l]::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:#667;margin-top:2px}
+  table.mcard td.m-c[data-l]::before{display:inline;margin-right:5px}
+  body.edit table.mcard>tbody>tr{align-items:stretch;gap:12px 10px}
+  body.edit table.mcard td{order:0!important;flex:1 1 100%!important;color:inherit;font-weight:400}
+  body.edit table.mcard td.m-m,body.edit table.mcard td.m-c{flex:1 1 calc(50% - 10px)!important}
+  body.edit table.mcard td.m-w{flex:1 1 100%!important}
+  body.edit table.mcard td[data-l]::before{content:attr(data-l);display:block!important;font-size:13px;font-weight:700;color:#556;margin:0 0 4px}
+  body.edit table.mcard td input,body.edit table.mcard td select,body.edit table.mcard td textarea{width:100%}
+  body.edit table.mcard .datewrap{flex-wrap:nowrap}
+  body.edit table.mcard .datewrap input{flex:1 1 auto;min-width:0;width:auto}
+  body.edit table.mcard>tbody>tr[data-sum]::before{content:attr(data-sum) "  ▲ 접기";flex:1 1 100%;font-size:16px;font-weight:700;line-height:1.5;color:var(--main);cursor:pointer;padding:4px 0}
+  body.edit table.mcard>tbody>tr[data-sum]:not(.m-open)::before{content:attr(data-sum) "  ✏ 고치기"}
+  body.edit table.mcard>tbody>tr[data-sum]:not(.m-open)>td{display:none}
+  .attrow{flex-wrap:wrap}.attrow input,.attrow textarea{flex:1 1 100%;width:100%}
+  .toast{max-width:calc(100vw - 28px)}
+  .finder{padding:16px!important;max-height:92vh!important}
+  .finder button,.finder select{min-height:44px}
+  .finder a{padding:8px 0}
+}
+</style>
+</head>
 <body>
 <header>
   <div><div class="ttl">전예슬 의원 의정활동 관리</div><div class="sub">제12대 경기도의회 · 문화체육관광위원회 · 오산2 (제2선거구)</div></div>
@@ -1676,5 +1758,43 @@ async function bootAuth(){
   showGate();
 }
 bootAuth();
+</script>
+<script>
+/* ===== 휴대폰 화면: 표를 카드로 보이게 칸 이름을 붙이고, 위쪽 단추를 메뉴로 접음 (모양은 mobileCss, PC에는 영향 없음) ===== */
+(function(){
+  var META=/^(일자|일시|시간|회기|차수|구분|시기|매체|유형|종류|연도|의안번호|발의일|처리결과|제·개정|상태)$/,TITLE=/^(제목|주제|발언 주제|공약|공약명|의안명|조례명|사업명)$/,LINK=/^(전자회의록|영상회의록|보도자료|보도자료·기사|링크|원문|법령|법령센터|의안|법령정보)$/;
+  var OPEN={},CNT={};
+  function val(td){if(!td)return "";var e=td.querySelector("textarea,input,select");return String(e?e.value:td.textContent).trim();}
+  function fold(t,k,hs,ti){var ed=document.body.classList.contains("edit"),rows=[].filter.call(t.tBodies[0].rows,function(r){return r.cells.length===hs.length;}),n=rows.length,di=hs.findIndex(function(x){return /^(일자|일시|발의일)$/.test(x);});
+    if(!ed||ti<0){return;}if(CNT[k]!==undefined&&CNT[k]!==n){OPEN[k]=n>CNT[k]?[n-1]:[];}CNT[k]=n;var o=OPEN[k]=OPEN[k]||[];
+    rows.forEach(function(tr,i){var a=val(tr.cells[ti]);if(!a&&o.indexOf(i)<0)o.push(i);
+      tr.dataset.sum=((di>=0?val(tr.cells[di]).replace(/-/g,".")+"  ":"")+(a||"새 항목")).replace(/\s*\n\s*/g," ");tr.classList.toggle("m-open",o.indexOf(i)>=0);
+      tr.addEventListener("click",function(e){if(innerWidth>760||e.target!==tr)return;var op=tr.classList.contains("m-open");
+        if(op){var y=tr.getBoundingClientRect().top,h=parseFloat(getComputedStyle(tr,"::before").height)||30;if(e.clientY>y+h+26)return;}
+        op=tr.classList.toggle("m-open");var j=o.indexOf(i);if(op&&j<0)o.push(i);if(!op&&j>=0)o.splice(j,1);});});}
+  function mark(){var ix=0;
+    document.querySelectorAll("#content .scroll>table").forEach(function(t){
+      if(t.dataset.m)return;t.dataset.m=1;var key=tab+(ix++);
+      var hs=[].map.call(t.querySelectorAll("thead th"),function(x){return x.textContent.trim();});if(hs.length<4)return;t.classList.add("mcard");
+      var ti=hs.findIndex(function(x){return TITLE.test(x);});
+      [].forEach.call(t.tBodies[0]?t.tBodies[0].rows:[],function(tr){if(tr.cells.length!==hs.length)return;
+        [].forEach.call(tr.cells,function(td,i){var h=hs[i],tx=td.textContent.trim(),f=td.querySelector("input,select,textarea,button,img");
+          if(h)td.dataset.l=h;
+          if(!f&&(!tx||tx==="-"||tx==="–"))td.classList.add("m-e");
+          if(td.querySelector("input[type=date]"))td.classList.add("m-w");
+          td.classList.add(i===ti?"m-t":META.test(h)?"m-m":LINK.test(h)?"m-l":(td.querySelector(".badge,.tp,.st")||(f&&f.tagName==="SELECT"))?"m-c":"m-b");});});
+      if(t.tBodies[0])fold(t,key,hs,ti);});
+  }
+  function menu(){var h=document.querySelector("header");if(!h||document.getElementById("mMenu"))return;var b=document.createElement("button");b.id="mMenu";b.type="button";b.className="btn gh";b.textContent="☰ 메뉴";b.setAttribute("aria-expanded","false");
+    b.onclick=function(){var o=document.body.classList.toggle("mopen");b.textContent=o?"✕ 접기":"☰ 메뉴";b.setAttribute("aria-expanded",o);};
+    h.addEventListener("click",function(e){var t=e.target.closest("button");if(t&&t!==b&&t.closest(".dlbox,.btn.gh")&&document.body.classList.contains("mopen"))b.onclick();});
+    var a=h.querySelector(".dlbox");h.insertBefore(b,a);}
+  var last="";
+  function navOn(){var n=document.getElementById("nav"),o=n&&n.querySelector("button.on");if(!o||n.scrollWidth<=n.clientWidth)return;var k=o.textContent;n.scrollLeft=Math.max(0,o.offsetLeft-n.offsetLeft-(n.clientWidth-o.offsetWidth)/2);
+    if(last&&last!==k&&innerWidth<=760&&n.getBoundingClientRect().top<=0)scrollTo(0,n.previousElementSibling?n.previousElementSibling.offsetTop+n.previousElementSibling.offsetHeight:0);last=k;}
+  function all(){menu();mark();navOn();}
+  var c=document.getElementById("content"),n=document.getElementById("nav");
+  new MutationObserver(mark).observe(c,{childList:true,subtree:true});new MutationObserver(navOn).observe(n,{childList:true});all();
+})();
 </script>
 </body></html>
