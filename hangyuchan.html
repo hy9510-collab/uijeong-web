@@ -175,6 +175,7 @@ a.link{color:var(--accent);font-weight:700;text-decoration:none}a.link:hover{tex
   .stat .b{padding:10px 4px}.stat .b .n{font-size:22px}.stat .b .l{font-size:13px}
   .pi .k{font-size:13px}.pi .v{font-size:16px}
   main input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),main select,main textarea,.modalbox input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.modalbox select,.modalbox textarea,.finder select,#lockgate input{font-size:16px!important;min-height:44px;padding:8px 10px}
+  .m-full{flex:1 1 100%;font-size:14px;line-height:1.5;color:#445;padding:4px 2px;word-break:break-word}
   main textarea,.modalbox textarea{min-height:88px}
   main button,.modalbox button{min-height:40px}
   .btn,.addrow,.sortbtn,.detbtn,.today,.rowdel,.scroll td .detbtn,.addrow.sm{font-size:14px;padding:8px 12px}
@@ -215,7 +216,7 @@ a.link{color:var(--accent);font-weight:700;text-decoration:none}a.link:hover{tex
   body.edit table.mcard .datewrap{flex-wrap:nowrap}
   body.edit table.mcard .datewrap input{flex:1 1 auto;min-width:0;width:auto}
   body.edit table.mcard>tbody>tr[data-sum]::before{content:attr(data-sum) "  ▲ 접기";flex:1 1 100%;font-size:16px;font-weight:700;line-height:1.5;color:var(--main);cursor:pointer;padding:4px 0}
-  body.edit table.mcard>tbody>tr[data-sum]:not(.m-open)::before{content:attr(data-sum) "  ✏ 고치기"}
+  body.edit table.mcard>tbody>tr[data-sum]:not(.m-open)::before{content:attr(data-sum) "  ▼ 펼치기"}
   body.edit table.mcard>tbody>tr[data-sum]:not(.m-open)>td{display:none}
   .attrow{flex-wrap:wrap}.attrow input,.attrow textarea{flex:1 1 100%;width:100%}
   .toast{max-width:calc(100vw - 28px)}
@@ -702,7 +703,7 @@ function renderContent(){
   }
   if(tab==="do_meeting"){
     h+=`<div class="card"><h2 class="sec">🗣 회의 발언 <span class="muted">(상임위·본회의 발언·질의 · ${(state.do_meeting||[]).length}건)</span></h2>
-      <p class="muted">경기도의회 회의록에서 확인한 발언·질의만 기록합니다. 회의 관련 보도자료는 📢 보도자료 탭에 있습니다.</p>`+
+      <p class="muted">상임위·행정사무감사·예산심사에서 한 발언·질의를 경기도의회 회의록 기준으로 기록합니다. [회의록 확인 전] 표시는 보도자료를 보고 먼저 넣은 행이라 회의록과 대조가 필요합니다. 보도자료 링크는 📢 보도자료 탭에 있습니다.</p>`+
       (mode==="edit"&&SYNC_ON?`<div style="margin-bottom:10px;padding:8px 10px;background:#f3f0fb;border:1px solid #d9cff0;border-radius:8px"><button class="btn" style="background:#6b4fc4;color:#fff" onclick="meetingAutoFill()">🤖 회의록으로 자동 채우기</button> <span class="muted" style="font-size:12px">회의록 텍스트·PDF·<b>음성</b>을 넣으면 AI가 <b>이 의원 발언</b>만 뽑아 표에 추가합니다.</span></div>`:``)+
       tableSec("do_meeting",MEETING_COLS,MEETING_TPL)+`</div>`;
   }
@@ -1702,13 +1703,13 @@ var FEED_URL="data/hangyuchan.json", FEED_SECS=["do_meeting","do_speech5","do_qu
 function feedKeys(r){var u=[].concat(r.보도자료||[],r.링크||[]).filter(function(x){return /^https?:/.test(x);}).map(function(x){return x.replace(/^https?:\/\/(www\.|m\.)?/,"").replace(/\/$/,"");});
   var t=String(r.주제||r.제목||"").replace(/[^가-힣A-Za-z0-9]/g,"");if(t)u.push(String(r.일자||"")+"|"+t);return u;}
 function feedMerge(st,feed){var seen=(st._feed&&Array.isArray(st._feed.seen))?st._feed.seen.slice():[],n=0;
+  var S=function(v){return String(v||"");},dr=(feed&&feed.drop)||{};FEED_SECS.forEach(function(k){if(Array.isArray(st[k]))(dr[k]||[]).forEach(function(d){var i=st[k].findIndex(function(y){return y&&y._id===d._id;});if(i<0)return;var x=st[k][i];
+    if(x._d||x._card||!d.is.some(function(o){return Object.keys(o).every(function(f){return S(x[f])===S(o[f]);});}))return;st[k].splice(i,1);n++;});});
   FEED_SECS.forEach(function(k){var rows=feed&&feed.rows&&feed.rows[k];if(!Array.isArray(st[k]))st[k]=[];if(!Array.isArray(rows))return;
     var have={},add=0;st[k].forEach(function(r){if(r)feedKeys(r).forEach(function(x){have[x]=1;});});
     rows.forEach(function(r){if(!r||!r._id||seen.indexOf(r._id)>=0)return;seen.push(r._id);if(feedKeys(r).some(function(x){return have[x];}))return;var c=JSON.parse(JSON.stringify(r));delete c._was;st[k].push(c);add++;});
     rows.forEach(function(r){if(!r||!r._was)return;var x=st[k].filter(function(y){return y&&y._id===r._id;})[0];if(!x)return;var ks=Object.keys(r._was);var q=function(v){return String(v||"");};if(ks.some(function(f){return q(x[f])!==q(r._was[f])&&q(x[f])!==q(r[f]);})||ks.every(function(f){return q(x[f])===q(r[f]);}))return;ks.forEach(function(f){x[f]=r[f];});add++;});
     if(add){var g=k==="do_press"?-1:1;st[k].sort(function(a,b){return g*String((a&&a.일자)||"").localeCompare(String((b&&b.일자)||""));});n+=add;}});
-  var S=function(v){return String(v||"");},dr=(feed&&feed.drop)||{};FEED_SECS.forEach(function(k){(dr[k]||[]).forEach(function(d){var i=st[k].findIndex(function(y){return y&&y._id===d._id;});if(i<0)return;var x=st[k][i];
-    if(x._d||x._card||!d.is.some(function(o){return Object.keys(o).every(function(f){return S(x[f])===S(o[f]);});}))return;st[k].splice(i,1);n++;});});
   st._feed={seen:seen,at:(feed&&feed.updated)||""};return n;}
 async function feedPull(){try{var res=await fetch(FEED_URL+"?t="+Date.now(),{cache:"no-store"});if(!res.ok)return -1;var feed=await res.json();
     var n=feedMerge(state,feed);if(n){localStorage.setItem(KEY,JSON.stringify(state));render();toast("새 자료 "+n+"건을 반영했습니다 ✓");}return n;
@@ -1763,15 +1764,23 @@ bootAuth();
 /* ===== 휴대폰 화면: 표를 카드로 보이게 칸 이름을 붙이고, 위쪽 단추를 메뉴로 접음 (모양은 mobileCss, PC에는 영향 없음) ===== */
 (function(){
   var META=/^(일자|일시|시간|회기|차수|구분|시기|매체|유형|종류|연도|의안번호|발의일|처리결과|제·개정|상태)$/,TITLE=/^(제목|주제|발언 주제|공약|공약명|의안명|조례명|사업명)$/,LINK=/^(전자회의록|영상회의록|보도자료|보도자료·기사|링크|원문|법령|법령센터|의안|법령정보)$/;
-  var OPEN={},CNT={};
+  var SHUT={},CNT={};
   function val(td){if(!td)return "";var e=td.querySelector("textarea,input,select");return String(e?e.value:td.textContent).trim();}
   function fold(t,k,hs,ti){var ed=document.body.classList.contains("edit"),rows=[].filter.call(t.tBodies[0].rows,function(r){return r.cells.length===hs.length;}),n=rows.length,di=hs.findIndex(function(x){return /^(일자|일시|발의일)$/.test(x);});
-    if(!ed||ti<0){return;}if(CNT[k]!==undefined&&CNT[k]!==n){OPEN[k]=n>CNT[k]?[n-1]:[];}CNT[k]=n;var o=OPEN[k]=OPEN[k]||[];
-    rows.forEach(function(tr,i){var a=val(tr.cells[ti]);if(!a&&o.indexOf(i)<0)o.push(i);
-      tr.dataset.sum=((di>=0?val(tr.cells[di]).replace(/-/g,".")+"  ":"")+(a||"새 항목")).replace(/\s*\n\s*/g," ");tr.classList.toggle("m-open",o.indexOf(i)>=0);
+    if(!ed||ti<0){return;}if(CNT[k]!==undefined&&CNT[k]!==n)SHUT[k]=[];CNT[k]=n;var o=SHUT[k]=SHUT[k]||[];
+    rows.forEach(function(tr,i){var a=val(tr.cells[ti]);
+      tr.dataset.sum=((di>=0?val(tr.cells[di]).replace(/-/g,".")+"  ":"")+(a||"새 항목")).replace(/\s*\n\s*/g," ");tr.classList.toggle("m-open",o.indexOf(i)<0);
       tr.addEventListener("click",function(e){if(innerWidth>760||e.target!==tr)return;var op=tr.classList.contains("m-open");
         if(op){var y=tr.getBoundingClientRect().top,h=parseFloat(getComputedStyle(tr,"::before").height)||30;if(e.clientY>y+h+26)return;}
-        op=tr.classList.toggle("m-open");var j=o.indexOf(i);if(op&&j<0)o.push(i);if(!op&&j>=0)o.splice(j,1);});});}
+        op=tr.classList.toggle("m-open");var j=o.indexOf(i);if(!op&&j<0)o.push(i);if(op&&j>=0)o.splice(j,1);if(op)grow(tr);});});}
+  function fit(x){if(innerWidth>760||!x.offsetParent)return;x.style.height="auto";x.style.height=(x.scrollHeight+4)+"px";}
+  function grow(p){if(innerWidth<=760){p.querySelectorAll("textarea").forEach(fit);p.querySelectorAll("table.mcard input[type=text],table.mcard input:not([type])").forEach(full);}}
+  document.addEventListener("input",function(e){if(e.target.tagName==="TEXTAREA"&&e.target.closest("#content,#modal"))fit(e.target);});
+  function full(x){var n=x.nextElementSibling,old=n&&n.className==="m-full"?n:null,v=(innerWidth>760||!x.offsetParent||!x.value||/^https?:/.test(x.value)||x.closest(".m-t")||x.scrollWidth<=x.clientWidth+3)?"":x.value;
+    if(!v){if(old)old.remove();return;}if(old){if(old.textContent!==v)old.textContent=v;return;}
+    var d=document.createElement("div");d.className="m-full";d.textContent=v;x.insertAdjacentElement("afterend",d);}
+  var lastW=innerWidth;addEventListener("resize",function(){if(innerWidth===lastW)return;lastW=innerWidth;var c=document.getElementById("content");if(innerWidth<=760)grow(c);else{c.querySelectorAll("textarea").forEach(function(x){x.style.height="";});c.querySelectorAll(".m-full").forEach(function(x){x.remove();});}});
+  document.addEventListener("input",function(e){if(e.target.matches&&e.target.matches("#content input[type=text],#content input:not([type])"))full(e.target);});
   function mark(){var ix=0;
     document.querySelectorAll("#content .scroll>table").forEach(function(t){
       if(t.dataset.m)return;t.dataset.m=1;var key=tab+(ix++);
@@ -1784,6 +1793,7 @@ bootAuth();
           if(td.querySelector("input[type=date]"))td.classList.add("m-w");
           td.classList.add(i===ti?"m-t":META.test(h)?"m-m":LINK.test(h)?"m-l":(td.querySelector(".badge,.tp,.st")||(f&&f.tagName==="SELECT"))?"m-c":"m-b");});});
       if(t.tBodies[0])fold(t,key,hs,ti);});
+    grow(document.getElementById("content"));
   }
   function menu(){var h=document.querySelector("header");if(!h||document.getElementById("mMenu"))return;var b=document.createElement("button");b.id="mMenu";b.type="button";b.className="btn gh";b.textContent="☰ 메뉴";b.setAttribute("aria-expanded","false");
     b.onclick=function(){var o=document.body.classList.toggle("mopen");b.textContent=o?"✕ 접기":"☰ 메뉴";b.setAttribute("aria-expanded",o);};
@@ -1794,7 +1804,7 @@ bootAuth();
     if(last&&last!==k&&innerWidth<=760&&n.getBoundingClientRect().top<=0)scrollTo(0,n.previousElementSibling?n.previousElementSibling.offsetTop+n.previousElementSibling.offsetHeight:0);last=k;}
   function all(){menu();mark();navOn();}
   var c=document.getElementById("content"),n=document.getElementById("nav");
-  new MutationObserver(mark).observe(c,{childList:true,subtree:true});new MutationObserver(navOn).observe(n,{childList:true});all();
+  new MutationObserver(mark).observe(c,{childList:true,subtree:true});var mb=document.getElementById("modalbody");if(mb)new MutationObserver(function(){setTimeout(function(){grow(mb);},0);}).observe(mb,{childList:true,subtree:true});new MutationObserver(navOn).observe(n,{childList:true});all();
 })();
 </script>
 </body></html>
